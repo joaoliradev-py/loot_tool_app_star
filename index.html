@@ -127,11 +127,181 @@
       <div class="w-16 h-1 bg-konoha-orange mx-auto my-5 rounded-full"></div>
 
       <button 
-        @click="iniciarMineracao"
+        @click="irParaSelecao"
         class="w-full py-4 px-6 rounded-xl bg-konoha-orange hover:bg-konoha-terracotta text-white font-extrabold text-base sm:text-lg shadow-lg shadow-orange-900/25 active:scale-[0.98] transition-all duration-200 cursor-pointer text-center uppercase tracking-wider"
       >
         Rodar dados
       </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TELA 1.5: SELEÇÃO DO TIPO DE LOOT          -->
+    <!-- ========================================== -->
+    <div 
+      v-else-if="tela === 'selecao'" 
+      class="w-full max-w-2xl mx-auto flex flex-col items-center py-4 px-2"
+    >
+      <div class="text-center mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-white font-title uppercase tracking-wide">
+          Escolha o Sistema
+        </h2>
+        <p class="text-stone-300 text-xs sm:text-sm mt-1">
+          Selecione qual tabela de loot deseja rodar
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+        <!-- Card: Loots Mineração -->
+        <button
+          @click="iniciarMineracao"
+          class="group bg-white hover:bg-orange-50/95 rounded-2xl shadow-2xl p-6 sm:p-7 text-left border-2 border-stone-200 hover:border-konoha-orange transition-all duration-200 active:scale-[0.98] cursor-pointer flex flex-col justify-between"
+        >
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              ⛏️
+            </div>
+            <h3 class="text-xl font-black text-stone-900 font-title uppercase tracking-wide">
+              Loots Mineração
+            </h3>
+            <p class="text-stone-600 text-sm mt-1.5 leading-relaxed">
+              10 rolagens d100 para extração de minérios, cristais e aço de chakra.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-stone-200/80 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-konoha-orange">
+            <span>Acessar rolagens</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- Card: Loots NPC -->
+        <button
+          @click="iniciarNpcs"
+          class="group bg-white hover:bg-stone-50 rounded-2xl shadow-2xl p-6 sm:p-7 text-left border-2 border-stone-200 hover:border-stone-700 transition-all duration-200 active:scale-[0.98] cursor-pointer flex flex-col justify-between"
+        >
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-stone-100 text-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              🥷
+            </div>
+            <h3 class="text-xl font-black text-stone-900 font-title uppercase tracking-wide">
+              Loots NPC
+            </h3>
+            <p class="text-stone-600 text-sm mt-1.5 leading-relaxed">
+              Espólios, equipamentos e recompensas dropadas por NPCs e inimigos.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-stone-200/80 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-700">
+            <span>Acessar rolagens</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      </div>
+
+      <button
+        @click="tela = 'inicio'"
+        class="mt-6 text-stone-300 hover:text-white text-xs sm:text-sm font-semibold underline underline-offset-4 decoration-stone-500 hover:decoration-white transition-colors cursor-pointer"
+      >
+        ← Voltar ao início
+      </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TELA NPCs: ESCOLHA DE NPCs E QUANTIDADE    -->
+    <!-- ========================================== -->
+    <div 
+      v-else-if="tela === 'npcs'" 
+      class="w-full max-w-3xl mx-auto flex flex-col py-4 px-2"
+    >
+      <!-- Cabeçalho -->
+      <div class="text-center mb-5">
+        <h2 class="text-2xl sm:text-3xl font-black text-white font-title uppercase tracking-wide">
+          Loots NPC
+        </h2>
+        <p class="text-stone-300 text-xs sm:text-sm mt-1">
+          Escolha quais NPCs girar e a quantidade de vezes
+        </p>
+      </div>
+
+      <!-- Barra de Busca + Limpar -->
+      <div class="flex flex-col sm:flex-row gap-2 mb-4">
+        <input
+          v-model="buscaNpc"
+          type="text"
+          placeholder="Buscar NPC (ex: Uchiha, Som, Rex...)"
+          class="flex-1 px-4 py-3 rounded-xl bg-white/95 text-stone-900 placeholder-stone-400 text-sm font-medium border-2 border-stone-200 focus:border-konoha-orange focus:outline-none shadow"
+        />
+        <button
+          v-if="totalGirosNpc > 0"
+          @click="limparSelecaoNpcs"
+          class="px-4 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs sm:text-sm font-bold border border-stone-600 transition-colors cursor-pointer"
+        >
+          Limpar ({{ totalGirosNpc }})
+        </button>
+      </div>
+
+      <!-- Lista Compacta de NPCs (Mobile First) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[58vh] overflow-y-auto pr-1 pb-2">
+        <div
+          v-for="npc in npcsFiltrados"
+          :key="npc.id"
+          class="rounded-xl px-3 py-2.5 transition-all duration-150 border-2 flex items-center justify-between gap-2.5 shadow-md"
+          :class="(quantidadesNpc[npc.id] || 0) > 0 ? 'bg-white border-konoha-orange shadow-orange-950/25' : 'bg-white/95 border-stone-200'"
+        >
+          <!-- Info do NPC -->
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-8 h-8 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-base shrink-0">
+              {{ npc.icone }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-extrabold text-stone-900 text-xs sm:text-sm leading-tight truncate">
+                {{ npc.nome }}
+              </h3>
+              <p class="text-[11px] text-stone-500 truncate mt-0.5">
+                <template v-if="npc.drops.length > 0">
+                  {{ npc.drops.map(d => `${d.nome} (${d.chance}%)`).join(' • ') }}
+                </template>
+                <template v-else>
+                  Sem drops especiais
+                </template>
+              </p>
+            </div>
+          </div>
+
+          <!-- Input Numérico de Quantidade -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="99"
+              placeholder="0"
+              :value="quantidadesNpc[npc.id] || ''"
+              @input="definirQuantidadeNpc(npc.id, $event.target.value)"
+              aria-label="Quantidade de giros"
+              class="w-14 h-9 text-center font-black text-sm text-stone-900 bg-stone-100 border-2 rounded-lg focus:outline-none focus:bg-white transition-colors"
+              :class="(quantidadesNpc[npc.id] || 0) > 0 ? 'border-konoha-orange text-konoha-orange' : 'border-stone-200 focus:border-konoha-orange'"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Ação Inferior -->
+      <div class="mt-5 flex flex-col sm:flex-row items-center gap-3">
+        <button
+          @click="rodarLootsNpc"
+          :disabled="totalGirosNpc === 0"
+          class="w-full py-4 px-6 rounded-xl font-extrabold text-sm sm:text-base shadow-xl transition-all cursor-pointer uppercase tracking-wider"
+          :class="totalGirosNpc > 0 ? 'bg-konoha-orange hover:bg-konoha-terracotta text-white active:scale-[0.98]' : 'bg-stone-800/80 text-stone-500 border border-stone-700 cursor-not-allowed'"
+        >
+          {{ totalGirosNpc > 0 ? `Rodar Loots NPC (${totalGirosNpc} ${totalGirosNpc === 1 ? 'giro' : 'giros'}) 🎴` : 'Selecione ao menos 1 giro' }}
+        </button>
+
+        <button 
+          @click="irParaSelecao"
+          class="w-full sm:w-auto px-6 py-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold text-sm sm:text-base shadow active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+        >
+          ← Voltar
+        </button>
+      </div>
     </div>
 
     <!-- ========================================== -->
@@ -144,7 +314,7 @@
       <!-- Barra Superior de Controle -->
       <div class="w-full flex items-center justify-between mb-4 px-2 text-white text-xs sm:text-sm font-semibold">
         <span class="bg-stone-900/80 px-3 py-1 rounded-full border border-stone-700/60 shadow">
-          Carta {{ cartaAtualIndex + 1 }} de 10
+          Carta {{ cartaAtualIndex + 1 }} de {{ cartas.length }}
         </span>
         <button 
           @click="pularParaVisaoGeral"
@@ -194,7 +364,7 @@
               </div>
 
               <div class="w-full flex justify-center pb-2">
-                <span class="text-[10px] tracking-widest text-stone-500">CARTA {{ idx + 1 }}/10</span>
+                <span class="text-[10px] tracking-widest text-stone-500">CARTA {{ idx + 1 }}/{{ cartas.length }}</span>
               </div>
             </div>
 
@@ -216,19 +386,39 @@
                 </span>
               </div>
 
-              <!-- Nome do Item -->
+              <!-- Nome do NPC (quando for modo NPC) -->
+              <p 
+                v-if="card.tipo === 'npc'" 
+                class="text-center text-[11px] font-semibold text-amber-400/90 uppercase tracking-wider truncate px-1"
+              >
+                {{ card.npcIcone }} {{ card.npcNome }}
+              </p>
+
+              <!-- Nome do Item / Prêmio -->
               <h3 class="text-center font-bold text-sm sm:text-base text-stone-100 px-1 line-clamp-2 min-h-[2.5rem] flex items-center justify-center">
                 {{ card.nome }}
               </h3>
 
-              <!-- Imagem Central -->
+              <!-- Imagem Central (ou Ícone para NPCs / Nada) -->
               <div class="w-full flex-1 my-2 bg-stone-950 rounded-xl overflow-hidden border border-stone-800 flex items-center justify-center p-1 relative">
                 <img 
+                  v-if="card.imagem"
                   :src="card.imagem" 
                   :alt="card.nome"
                   class="w-full h-full object-contain rounded-lg transition-transform duration-300 hover:scale-105"
                   loading="eager"
                 />
+                <div v-else class="flex flex-col items-center justify-center gap-2 p-4 text-center">
+                  <span class="text-5xl sm:text-6xl">
+                    {{ card.ehPremio ? card.npcIcone : '💨' }}
+                  </span>
+                  <span 
+                    class="text-xs font-bold uppercase tracking-widest"
+                    :class="card.ehPremio ? 'text-amber-300' : 'text-stone-500'"
+                  >
+                    {{ card.ehPremio ? 'Prêmio Obtido!' : 'Nada encontrado' }}
+                  </span>
+                </div>
               </div>
 
               <!-- Parte inferior sem conteúdo -->
@@ -243,17 +433,26 @@
       </div>
 
       <!-- Botões de Ação na Revelação -->
-      <div class="w-[280px] sm:w-[320px] mt-5 flex flex-col gap-2">
+      <div class="w-[280px] sm:w-[320px] mt-5 flex flex-col gap-2.5">
         <button 
           @click="girarEAvancar"
-          :disabled="animandoTransicao"
+          :disabled="animandoTransicao || autoGirando"
           class="w-full py-3.5 px-5 rounded-xl text-white font-extrabold text-base shadow-xl active:scale-[0.98] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 select-none"
-          :class="animandoTransicao ? 'bg-stone-700 cursor-wait' : 'bg-konoha-orange hover:bg-konoha-terracotta shadow-orange-950/40'"
+          :class="(animandoTransicao || autoGirando) ? 'bg-stone-700 cursor-wait' : 'bg-konoha-orange hover:bg-konoha-terracotta shadow-orange-950/40'"
         >
-          <span v-if="!cartaAtual.revelado">Girar Carta ({{ cartaAtualIndex + 1 }}/10) 🎴</span>
+          <span v-if="autoGirando">Girando automaticamente ({{ cartaAtualIndex + 1 }}/{{ cartas.length }})... ⚡</span>
+          <span v-else-if="!cartaAtual.revelado">Girar Carta ({{ cartaAtualIndex + 1 }}/{{ cartas.length }}) 🎴</span>
           <span v-else-if="animandoTransicao">Revelando próximo... ⏳</span>
-          <span v-else-if="cartaAtualIndex < 9">Próxima Carta →</span>
+          <span v-else-if="cartaAtualIndex < cartas.length - 1">Próxima Carta →</span>
           <span v-else>Ver Todos os Drops 🏆</span>
+        </button>
+
+        <button
+          @click="alternarGirarTodos"
+          class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border transition-all duration-200 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 select-none"
+          :class="autoGirando ? 'bg-amber-600/90 hover:bg-amber-500 text-white border-amber-400' : 'bg-stone-900/85 hover:bg-stone-800 text-stone-200 border-stone-700'"
+        >
+          <span>{{ autoGirando ? 'Pausar Auto-Giro ⏸️' : 'Girar Todos ⚡' }}</span>
         </button>
       </div>
     </div>
@@ -268,15 +467,15 @@
       <!-- Cabeçalho da Visão Geral -->
       <div class="text-center mb-6 px-4">
         <h2 class="text-2xl sm:text-3xl font-black text-white font-title uppercase tracking-wide">
-          Resultado da Mineração
+          {{ modoAtual === 'npc' ? 'Resultado dos Loots NPC' : 'Resultado da Mineração' }}
         </h2>
         <p class="text-stone-300 text-xs sm:text-sm mt-1">
-          10 drops obtidos com as rolagens do d100
+          {{ cartas.length }} {{ cartas.length === 1 ? 'giro realizado' : 'giros realizados' }} com as rolagens do d100
         </p>
       </div>
 
-      <!-- Grid com os 10 Cards Retangulares (5x2 no desktop / 2x5 no mobile) -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 w-full px-2">
+      <!-- Grid com os Cards Retangulares -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 w-full px-2">
         <div 
           v-for="(card, idx) in cartas" 
           :key="card.uuid || idx"
@@ -296,18 +495,38 @@
             </span>
           </div>
 
+          <!-- Nome do NPC (quando for modo NPC) -->
+          <p 
+            v-if="card.tipo === 'npc'" 
+            class="text-center text-[10px] font-semibold text-amber-400/90 uppercase tracking-wider truncate"
+          >
+            {{ card.npcIcone }} {{ card.npcNome }}
+          </p>
+
           <!-- Nome do Item -->
           <h4 class="text-center font-bold text-xs sm:text-sm text-stone-100 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] flex items-center justify-center">
             {{ card.nome }}
           </h4>
 
-          <!-- Imagem do Item -->
+          <!-- Imagem do Item (ou Ícone para NPCs / Nada) -->
           <div class="w-full h-28 sm:h-36 my-1.5 bg-stone-950 rounded-lg overflow-hidden border border-stone-800 flex items-center justify-center p-1">
             <img 
+              v-if="card.imagem"
               :src="card.imagem" 
               :alt="card.nome"
               class="w-full h-full object-contain rounded"
             />
+            <div v-else class="flex flex-col items-center justify-center gap-1 text-center">
+              <span class="text-3xl sm:text-4xl">
+                {{ card.ehPremio ? card.npcIcone : '💨' }}
+              </span>
+              <span 
+                class="text-[10px] font-bold uppercase tracking-wider"
+                :class="card.ehPremio ? 'text-amber-300' : 'text-stone-500'"
+              >
+                {{ card.ehPremio ? 'Prêmio' : 'Nada' }}
+              </span>
+            </div>
           </div>
 
           <!-- Parte inferior sem conteúdo -->
@@ -343,26 +562,92 @@
   <!-- Script Modular da Aplicação -->
   <script type="module">
     import { sortear10Loots } from './assets/loot-data.js';
+    import { NPCS_LOOT_TABLE, sortearLootsNpcs } from './assets/npc-loot-data.js';
 
     const { createApp, ref, computed } = Vue;
 
     createApp({
       setup() {
-        const tela = ref('inicio'); // 'inicio' | 'revelacao' | 'visao_geral'
+        const tela = ref('inicio'); // 'inicio' | 'selecao' | 'revelacao' | 'visao_geral' | 'npcs'
+        const modoAtual = ref('mineracao'); // 'mineracao' | 'npc'
         const cartas = ref([]);
         const cartaAtualIndex = ref(0);
         const animandoTransicao = ref(false);
+        const autoGirando = ref(false);
         const textoBotaoCopiar = ref('Copie o resultado 📋');
         let timerTransicao = null;
+
+        // Estado da tela de NPCs
+        const buscaNpc = ref('');
+        const quantidadesNpc = ref({});
+
+        const npcsFiltrados = computed(() => {
+          const termo = buscaNpc.value.trim().toLowerCase();
+          if (!termo) return NPCS_LOOT_TABLE;
+          return NPCS_LOOT_TABLE.filter(npc =>
+            npc.nome.toLowerCase().includes(termo) ||
+            npc.categoria.toLowerCase().includes(termo) ||
+            npc.drops.some(d => d.nome.toLowerCase().includes(termo))
+          );
+        });
+
+        const totalGirosNpc = computed(() => {
+          return Object.values(quantidadesNpc.value).reduce((acc, q) => acc + (q || 0), 0);
+        });
+
+        const alterarQuantidadeNpc = (npcId, delta) => {
+          const atual = quantidadesNpc.value[npcId] || 0;
+          const novo = Math.max(0, atual + delta);
+          quantidadesNpc.value = { ...quantidadesNpc.value, [npcId]: novo };
+        };
+
+        const definirQuantidadeNpc = (npcId, valor) => {
+          const numero = parseInt(valor, 10);
+          const novo = isNaN(numero) || numero < 0 ? 0 : Math.min(99, numero);
+          quantidadesNpc.value = { ...quantidadesNpc.value, [npcId]: novo };
+        };
+
+        const limparSelecaoNpcs = () => {
+          quantidadesNpc.value = {};
+        };
 
         const cartaAtual = computed(() => {
           return cartas.value[cartaAtualIndex.value] || {};
         });
 
+        const irParaSelecao = () => {
+          if (timerTransicao) clearTimeout(timerTransicao);
+          animandoTransicao.value = false;
+          autoGirando.value = false;
+          tela.value = 'selecao';
+        };
+
+        const iniciarNpcs = () => {
+          tela.value = 'npcs';
+        };
+
         const iniciarMineracao = () => {
+          modoAtual.value = 'mineracao';
           cartas.value = sortear10Loots();
           cartaAtualIndex.value = 0;
           animandoTransicao.value = false;
+          autoGirando.value = false;
+          if (timerTransicao) clearTimeout(timerTransicao);
+          tela.value = 'revelacao';
+        };
+
+        const rodarLootsNpc = () => {
+          const selecoes = NPCS_LOOT_TABLE
+            .map(npc => ({ npc, quantidade: quantidadesNpc.value[npc.id] || 0 }))
+            .filter(item => item.quantidade > 0);
+
+          if (selecoes.length === 0) return;
+
+          modoAtual.value = 'npc';
+          cartas.value = sortearLootsNpcs(selecoes);
+          cartaAtualIndex.value = 0;
+          animandoTransicao.value = false;
+          autoGirando.value = false;
           if (timerTransicao) clearTimeout(timerTransicao);
           tela.value = 'revelacao';
         };
@@ -404,7 +689,7 @@
 
         const avancarParaProximaOuGeral = () => {
           animandoTransicao.value = false;
-          if (cartaAtualIndex.value < 9) {
+          if (cartaAtualIndex.value < cartas.value.length - 1) {
             cartaAtualIndex.value++;
           } else {
             irParaVisaoGeral();
@@ -415,9 +700,47 @@
           avancarParaProximaOuGeral();
         };
 
+        const executarPassoAutoGiro = () => {
+          if (!autoGirando.value || tela.value !== 'revelacao') return;
+
+          if (!cartaAtual.value.revelado) {
+            revelarCartaAtual();
+          }
+
+          const ehRaro = cartaAtual.value.rank === 'S+' || cartaAtual.value.rank === 'S' || cartaAtual.value.rank === 'A';
+          const tempoEspera = ehRaro ? 1400 : 850;
+
+          timerTransicao = setTimeout(() => {
+            if (!autoGirando.value) return;
+            if (cartaAtualIndex.value < cartas.value.length - 1) {
+              cartaAtualIndex.value++;
+              // Pequena pausa para o deck deslizar antes de girar a próxima
+              timerTransicao = setTimeout(() => {
+                executarPassoAutoGiro();
+              }, 260);
+            } else {
+              irParaVisaoGeral();
+            }
+          }, tempoEspera);
+        };
+
+        const alternarGirarTodos = () => {
+          if (autoGirando.value) {
+            autoGirando.value = false;
+            animandoTransicao.value = false;
+            if (timerTransicao) clearTimeout(timerTransicao);
+          } else {
+            if (timerTransicao) clearTimeout(timerTransicao);
+            animandoTransicao.value = false;
+            autoGirando.value = true;
+            executarPassoAutoGiro();
+          }
+        };
+
         const irParaVisaoGeral = () => {
           if (timerTransicao) clearTimeout(timerTransicao);
           animandoTransicao.value = false;
+          autoGirando.value = false;
           // Garante que todas as cartas fiquem marcadas como reveladas
           cartas.value.forEach(c => c.revelado = true);
           tela.value = 'visao_geral';
@@ -428,7 +751,7 @@
         };
 
         const rodarNovamente = () => {
-          tela.value = 'inicio';
+          tela.value = 'selecao';
         };
 
         const obterClasseBorda = (card) => {
@@ -518,29 +841,53 @@
         };
 
         const copiarResultado = async () => {
-          const rankIcons = {
-            'S+': '🔥 [Rank S+]',
-            'S': '🟡 [Rank S]',
-            'A': '🟣 [Rank A]',
-            'B': '🔵 [Rank B]',
-            'C': '🟢 [Rank C]',
-            'D': '🟤 [Rank D]',
-            'Comum': '⚪ [Comum]'
-          };
+          let texto = '';
 
-          let texto = `═══════════════════════\n`;
-          texto += `⛏️ *MINERAÇÃO • RPG STAR* ⛏️\n`;
-          texto += `═══════════════════════\n\n`;
-          texto += `📦 *Drops Obtidos (10 Dados):*\n\n`;
+          if (modoAtual.value === 'npc') {
+            const premios = cartas.value.filter(c => c.ehPremio);
+            const nadas = cartas.value.length - premios.length;
 
-          cartas.value.forEach((card, idx) => {
-            const icon = rankIcons[card.rank] || '📦';
-            texto += `${idx + 1}. ${icon} *${card.nome}* ➔ d100: ${card.roll}\n`;
-          });
+            texto = `═══════════════════════\n`;
+            texto += `🥷 *LOOTS NPC • RPG STAR* 🥷\n`;
+            texto += `═══════════════════════\n\n`;
+            texto += `🎲 *Giros Realizados (${cartas.value.length}):*\n\n`;
 
-          texto += `\n───────────────────────\n`;
-          texto += `✨ *Sessão concluída com sucesso! (10 Drops)* 🥷\n`;
-          texto += `*Ferramenta de Loot • RPG STAR*`;
+            cartas.value.forEach((card, idx) => {
+              if (card.ehPremio) {
+                texto += `${idx + 1}. 🏆 [${card.npcNome}] *${card.nome}* ➔ d100: ${card.roll}\n`;
+              } else {
+                texto += `${idx + 1}. 💨 [${card.npcNome}] *Nada* ➔ d100: ${card.roll}\n`;
+              }
+            });
+
+            texto += `\n───────────────────────\n`;
+            texto += `📊 *Resumo:* ${premios.length} ${premios.length === 1 ? 'Prêmio' : 'Prêmios'} | ${nadas} Nada\n`;
+            texto += `*Ferramenta de Loot • RPG STAR*`;
+          } else {
+            const rankIcons = {
+              'S+': '🔥 [Rank S+]',
+              'S': '🟡 [Rank S]',
+              'A': '🟣 [Rank A]',
+              'B': '🔵 [Rank B]',
+              'C': '🟢 [Rank C]',
+              'D': '🟤 [Rank D]',
+              'Comum': '⚪ [Comum]'
+            };
+
+            texto = `═══════════════════════\n`;
+            texto += `⛏️ *MINERAÇÃO • RPG STAR* ⛏️\n`;
+            texto += `═══════════════════════\n\n`;
+            texto += `📦 *Drops Obtidos (10 Dados):*\n\n`;
+
+            cartas.value.forEach((card, idx) => {
+              const icon = rankIcons[card.rank] || '📦';
+              texto += `${idx + 1}. ${icon} *${card.nome}* ➔ d100: ${card.roll}\n`;
+            });
+
+            texto += `\n───────────────────────\n`;
+            texto += `✨ *Sessão concluída com sucesso! (10 Drops)* 🥷\n`;
+            texto += `*Ferramenta de Loot • RPG STAR*`;
+          }
 
           try {
             await navigator.clipboard.writeText(texto);
@@ -555,13 +902,26 @@
 
         return {
           tela,
+          modoAtual,
           cartas,
           cartaAtualIndex,
           cartaAtual,
           animandoTransicao,
+          autoGirando,
           girarEAvancar,
+          alternarGirarTodos,
           textoBotaoCopiar,
+          buscaNpc,
+          quantidadesNpc,
+          npcsFiltrados,
+          totalGirosNpc,
+          alterarQuantidadeNpc,
+          definirQuantidadeNpc,
+          limparSelecaoNpcs,
+          rodarLootsNpc,
           iniciarMineracao,
+          irParaSelecao,
+          iniciarNpcs,
           revelarCartaAtual,
           proximaCarta,
           irParaVisaoGeral,

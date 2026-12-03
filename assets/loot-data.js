@@ -17,7 +17,7 @@ export const ITEMS = {
       detalhe: 'Lascas de Pedra',
       rank: 'Comum',
       rankLabel: 'Comum',
-      imagem: 'assets/pedra_comum.jpeg',
+      imagem: 'assets/mineracao/pedra_comum.jpeg',
       borderClass: 'border-stone-400',
       glowClass: 'shadow-stone-500/20'
     }
@@ -29,7 +29,7 @@ export const ITEMS = {
       detalhe: 'Rank D',
       rank: 'D',
       rankLabel: 'Rank D',
-      imagem: 'assets/metal.jpeg',
+      imagem: 'assets/mineracao/metal.jpeg',
       borderClass: 'border-amber-700',
       glowClass: 'shadow-amber-700/30'
     },
@@ -39,7 +39,7 @@ export const ITEMS = {
       detalhe: 'Rank D',
       rank: 'D',
       rankLabel: 'Rank D',
-      imagem: 'assets/cobre.jpeg',
+      imagem: 'assets/mineracao/cobre.jpeg',
       borderClass: 'border-amber-700',
       glowClass: 'shadow-amber-700/30'
     }
@@ -51,7 +51,7 @@ export const ITEMS = {
       detalhe: 'Rank C',
       rank: 'C',
       rankLabel: 'Rank C',
-      imagem: 'assets/cristal_comum.jpeg',
+      imagem: 'assets/mineracao/cristal_comum.jpeg',
       borderClass: 'border-emerald-500',
       glowClass: 'shadow-emerald-500/30'
     },
@@ -61,7 +61,7 @@ export const ITEMS = {
       detalhe: 'Rank C',
       rank: 'C',
       rankLabel: 'Rank C',
-      imagem: 'assets/polvora.jpeg',
+      imagem: 'assets/mineracao/polvora.jpeg',
       borderClass: 'border-emerald-500',
       glowClass: 'shadow-emerald-500/30'
     },
@@ -71,7 +71,7 @@ export const ITEMS = {
       detalhe: 'Rank C',
       rank: 'C',
       rankLabel: 'Rank C',
-      imagem: 'assets/grafite.jpeg',
+      imagem: 'assets/mineracao/grafite.jpeg',
       borderClass: 'border-emerald-500',
       glowClass: 'shadow-emerald-500/30'
     }
@@ -83,7 +83,7 @@ export const ITEMS = {
       detalhe: 'Rank B',
       rank: 'B',
       rankLabel: 'Rank B',
-      imagem: 'assets/cristal_sugador_de_chakra.jpeg',
+      imagem: 'assets/mineracao/cristal_sugador_de_chakra.jpeg',
       borderClass: 'border-sky-500',
       glowClass: 'shadow-sky-500/40'
     },
@@ -93,7 +93,7 @@ export const ITEMS = {
       detalhe: 'Rank B',
       rank: 'B',
       rankLabel: 'Rank B',
-      imagem: 'assets/silex.jpeg',
+      imagem: 'assets/mineracao/silex.jpeg',
       borderClass: 'border-sky-500',
       glowClass: 'shadow-sky-500/40'
     }
@@ -105,7 +105,7 @@ export const ITEMS = {
       detalhe: 'Rank A',
       rank: 'A',
       rankLabel: 'Rank A',
-      imagem: 'assets/ouro.jpeg',
+      imagem: 'assets/mineracao/ouro.jpeg',
       borderClass: 'border-purple-500',
       glowClass: 'shadow-purple-500/50'
     }
@@ -117,7 +117,7 @@ export const ITEMS = {
       detalhe: 'Rank S',
       rank: 'S',
       rankLabel: 'Rank S',
-      imagem: 'assets/aco_condutor_de_chakra.webp',
+      imagem: 'assets/mineracao/aco_condutor_de_chakra.webp',
       borderClass: 'border-yellow-400',
       glowClass: 'shadow-yellow-400/60 ring-2 ring-yellow-400/50'
     }
@@ -129,7 +129,7 @@ export const ITEMS = {
       detalhe: 'Rank S+',
       rank: 'S+',
       rankLabel: 'Rank S+',
-      imagem: 'assets/titanio.jpg',
+      imagem: 'assets/mineracao/titanio.jpg',
       borderClass: 'border-amber-300',
       glowClass: 'shadow-amber-400/80 ring-4 ring-amber-400/60'
     }
