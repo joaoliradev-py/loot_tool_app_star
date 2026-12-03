@@ -326,13 +326,13 @@
 
       <!-- Container do Deck de Cartas Empilhadas (3D Perspective) -->
       <div class="perspective-1000 w-[280px] sm:w-[320px] h-[430px] sm:h-[480px] my-3 relative flex items-center justify-center">
-        <!-- Renderiza as cartas empilhadas no deck -->
-        <div 
-          v-for="(card, idx) in cartas"
-          :key="card.uuid || idx"
-          class="absolute inset-0 w-full h-full transition-all duration-500 ease-out select-none"
-          :style="obterEstiloDeck(idx)"
-        >
+        <!-- Renderiza apenas até 5 cartas na pilha (atual + até 4 viradas atrás) e 2 próximas fechadas para evitar lag -->
+        <template v-for="(card, idx) in cartas" :key="card.uuid || idx">
+          <div 
+            v-if="idx >= cartaAtualIndex - 4 && idx <= cartaAtualIndex + 2"
+            class="absolute inset-0 w-full h-full transition-all duration-500 ease-out select-none"
+            :style="obterEstiloDeck(idx)"
+          >
           <!-- Card 3D Flip Individual -->
           <div 
             @click="idx === cartaAtualIndex ? girarEAvancar() : null"
@@ -429,7 +429,8 @@
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </template>
       </div>
 
       <!-- Botões de Ação na Revelação -->
@@ -845,23 +846,21 @@
 
           if (modoAtual.value === 'npc') {
             const premios = cartas.value.filter(c => c.ehPremio);
-            const nadas = cartas.value.length - premios.length;
 
             texto = `═══════════════════════\n`;
             texto += `🥷 *LOOTS NPC • RPG STAR* 🥷\n`;
             texto += `═══════════════════════\n\n`;
-            texto += `🎲 *Giros Realizados (${cartas.value.length}):*\n\n`;
 
-            cartas.value.forEach((card, idx) => {
-              if (card.ehPremio) {
+            if (premios.length > 0) {
+              texto += `🏆 *Prêmios Obtidos:*\n\n`;
+              premios.forEach((card, idx) => {
                 texto += `${idx + 1}. 🏆 [${card.npcNome}] *${card.nome}* ➔ d100: ${card.roll}\n`;
-              } else {
-                texto += `${idx + 1}. 💨 [${card.npcNome}] *Nada* ➔ d100: ${card.roll}\n`;
-              }
-            });
+              });
+            } else {
+              texto += `💨 *Nada*\n`;
+            }
 
             texto += `\n───────────────────────\n`;
-            texto += `📊 *Resumo:* ${premios.length} ${premios.length === 1 ? 'Prêmio' : 'Prêmios'} | ${nadas} Nada\n`;
             texto += `*Ferramenta de Loot • RPG STAR*`;
           } else {
             const rankIcons = {
