@@ -326,17 +326,17 @@
 
       <!-- Container do Deck de Cartas Empilhadas (3D Perspective) -->
       <div class="perspective-1000 w-[280px] sm:w-[320px] h-[430px] sm:h-[480px] my-3 relative flex items-center justify-center">
-        <!-- Renderiza apenas até 5 cartas na pilha (atual + até 4 viradas atrás) e 2 próximas fechadas para evitar lag -->
+        <!-- Renderiza apenas até 5 cartas na pilha (atual + até 4 viradas atrás) e 1 próxima fechada para máxima performance mobile -->
         <template v-for="(card, idx) in cartas" :key="card.uuid || idx">
           <div 
-            v-if="idx >= cartaAtualIndex - 4 && idx <= cartaAtualIndex + 2"
-            class="absolute inset-0 w-full h-full transition-all duration-500 ease-out select-none"
+            v-if="idx >= cartaAtualIndex - 4 && idx <= cartaAtualIndex + 1"
+            class="absolute inset-0 w-full h-full transition-[transform,opacity] duration-300 ease-out select-none"
             :style="obterEstiloDeck(idx)"
           >
           <!-- Card 3D Flip Individual -->
           <div 
             @click="idx === cartaAtualIndex ? girarEAvancar() : null"
-            class="w-full h-full relative transform-style-3d transition-transform duration-700 cursor-pointer"
+            class="w-full h-full relative transform-style-3d transition-transform duration-500 cursor-pointer"
             :class="{ 'rotate-y-180': card.revelado }"
           >
             <!-- VERSO DA CARTA (Costas viradas para baixo) -->
@@ -370,8 +370,8 @@
 
             <!-- FRENTE DA CARTA (Revelada) -->
             <div 
-              class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl bg-stone-900 border-4 shadow-2xl flex flex-col p-3 overflow-hidden text-white"
-              :class="[obterClasseBorda(card), obterClasseBrilho(card)]"
+              class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-2xl bg-stone-900 border-4 shadow-xl flex flex-col p-3 overflow-hidden text-white"
+              :class="[obterClasseBorda(card), idx === cartaAtualIndex ? obterClasseBrilho(card) : '']"
             >
               <!-- Topo do Card -->
               <div class="w-full flex items-center justify-between gap-2 border-b border-stone-800 pb-2 mb-2">
@@ -715,10 +715,10 @@
             if (!autoGirando.value) return;
             if (cartaAtualIndex.value < cartas.value.length - 1) {
               cartaAtualIndex.value++;
-              // Pequena pausa para o deck deslizar antes de girar a próxima
+              // Aguarda o deslizamento de 300ms do deck terminar com folga antes do próximo flip
               timerTransicao = setTimeout(() => {
                 executarPassoAutoGiro();
-              }, 260);
+              }, 350);
             } else {
               irParaVisaoGeral();
             }
@@ -786,29 +786,29 @@
             // Carta ativa no topo do deck
             return {
               zIndex: 35,
-              transform: 'translate(0px, 0px) scale(1) rotate(0deg)',
+              transform: 'translate3d(0px, 0px, 0px) scale(1) rotate(0deg)',
               opacity: 1,
-              pointerEvents: 'auto'
+              pointerEvents: 'auto',
+              willChange: 'transform'
             };
           } else if (diff < 0) {
-            // Cartas já reveladas acumulando atrás (como um deck jogado)
-            const profundidade = Math.min(Math.abs(diff), 5);
-            const rot = (diff % 2 === 0 ? 3.5 : -3.5) * Math.min(profundidade, 2);
-            const desvioX = (diff % 2 === 0 ? 8 : -8) * Math.min(profundidade, 3);
+            // Cartas já reveladas acumulando atrás (máx 4 atrás = 5 na pilha com a atual)
+            const profundidade = Math.min(Math.abs(diff), 4);
+            const rot = (diff % 2 === 0 ? 3 : -3) * Math.min(profundidade, 2);
+            const desvioX = (diff % 2 === 0 ? 7 : -7) * Math.min(profundidade, 3);
             const desvioY = -profundidade * 7;
             return {
               zIndex: 25 - profundidade,
-              transform: `translate(${desvioX}px, ${desvioY}px) scale(${1 - profundidade * 0.035}) rotate(${rot}deg)`,
-              opacity: Math.max(0.4, 1 - profundidade * 0.12),
+              transform: `translate3d(${desvioX}px, ${desvioY}px, 0px) scale(${1 - profundidade * 0.035}) rotate(${rot}deg)`,
+              opacity: Math.max(0.45, 1 - profundidade * 0.14),
               pointerEvents: 'none'
             };
           } else {
-            // Cartas ainda por vir empilhadas embaixo do deck principal
-            const profundidade = Math.min(diff, 4);
+            // Próxima carta fechada logo abaixo
             return {
-              zIndex: 20 - profundidade,
-              transform: `translate(0px, ${profundidade * 6}px) scale(${1 - profundidade * 0.025})`,
-              opacity: diff <= 3 ? 1 : 0,
+              zIndex: 20,
+              transform: 'translate3d(0px, 6px, 0px) scale(0.975)',
+              opacity: 1,
               pointerEvents: 'none'
             };
           }
@@ -818,22 +818,22 @@
           if (typeof confetti === 'function') {
             if (tipo === 'S+') {
               confetti({
-                particleCount: 160,
-                spread: 120,
+                particleCount: 110,
+                spread: 100,
                 origin: { y: 0.55 },
                 colors: ['#ef4444', '#facc15', '#f59e0b', '#ffffff', '#38bdf8']
               });
             } else if (tipo === 'S') {
               confetti({
-                particleCount: 100,
-                spread: 90,
+                particleCount: 75,
+                spread: 80,
                 origin: { y: 0.6 },
                 colors: ['#facc15', '#eab308', '#ffffff', '#fb923c']
               });
             } else {
               confetti({
-                particleCount: 60,
-                spread: 60,
+                particleCount: 45,
+                spread: 55,
                 origin: { y: 0.6 },
                 colors: ['#a855f7', '#c084fc', '#ffffff']
               });
